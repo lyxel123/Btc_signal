@@ -15,6 +15,23 @@
 .tf-btn.active{color:#eaf2ff;background:#203858;border-color:#78aaff}
 .chart-hint{font-size:11px;color:var(--muted)}
 .metric{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.metric span{color:var(--muted)}.signal{padding:13px;background:#0c1420;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}.signal strong{font-size:17px}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--amber)}.feed{max-height:190px;overflow:auto}.event{font-size:12px;padding:9px 0;border-bottom:1px solid var(--line)}.note{font-size:11px;color:var(--muted);margin-top:12px}
+
+.pressure-panel{margin:14px 0;padding:15px;background:#0c1420;border:1px solid var(--line);border-radius:12px}
+.pressure-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pressure-head h3{margin:0;font-size:16px}
+.pressure-state{font-size:11px;font-weight:800;letter-spacing:.06em;padding:5px 9px;border-radius:999px;background:#243044;color:var(--muted)}
+.pressure-state.buy{background:#123c34;color:#51e0b1}
+.pressure-state.sell{background:#45202a;color:#ff8292}
+.pressure-state.neutral{background:#243044;color:#b6c4d6}
+.pressure-bar{height:13px;display:flex;overflow:hidden;border-radius:999px;background:#253247;margin:14px 0 10px}
+.pressure-buy{height:100%;width:50%;background:linear-gradient(90deg,#168f70,#45e0b0);transition:width .35s}
+.pressure-sell{height:100%;width:50%;background:linear-gradient(90deg,#ff8292,#d84962);transition:width .35s}
+.pressure-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pressure-stat{padding:10px;border:1px solid var(--line);border-radius:9px}
+.pressure-stat small{display:block;color:var(--muted);font-size:11px}
+.pressure-stat strong{font-size:20px;display:block;margin-top:2px}
+.pressure-stat.buy strong{color:#51e0b1}.pressure-stat.sell strong{color:#ff8292}
+.pressure-foot{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5}
 .zones-panel{margin-top:13px;padding:13px;background:#0c1420;border:1px solid var(--line);border-radius:10px}
 .zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .zone-column{border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}
@@ -54,6 +71,22 @@
 </div>
 <div class="chartwrap" id="chartWrap"><div id="priceChart" aria-label="Interactive BTC USDT candlestick chart"></div><canvas id="zoneOverlay" aria-hidden="true"></canvas></div>
 <div class="note">Live BTC/USDT candles with automatic supply and demand zones. Choose a timeframe above; chart zoom and position are preserved during refreshes.</div>
+
+<div class="pressure-panel">
+ <div class="pressure-head">
+  <h3>Buy vs. Sell Pressure</h3>
+  <span class="pressure-state neutral" id="pressureState">WAITING FOR DATA</span>
+ </div>
+ <div class="pressure-bar" role="img" aria-label="Buy and sell volume pressure">
+  <div class="pressure-buy" id="buyBar"></div>
+  <div class="pressure-sell" id="sellBar"></div>
+ </div>
+ <div class="pressure-stats">
+  <div class="pressure-stat buy"><small>BUY PRESSURE</small><strong id="buyPct">—</strong><small id="buyVol">— BTC</small></div>
+  <div class="pressure-stat sell"><small>SELL PRESSURE</small><strong id="sellPct">—</strong><small id="sellVol">— BTC</small></div>
+ </div>
+ <div class="pressure-foot" id="pressureNote">Calculating volume pressure from recent completed candles…</div>
+</div>
 <div class="zones-panel">
  <div class="head">
   <h2>Automatic Supply &amp; Demand Zones</h2>
@@ -84,7 +117,7 @@
 <div class="head" style="margin-top:16px"><h2>Recent alerts</h2><span class="sub">Candle-close checks</span></div><div class="feed" id="feed"><div class="event" style="color:var(--muted)">Waiting for a new confirmed crossover.</div></div>
 </aside>
 </section>
-<div class="foot"><b>Educational only.</b> The chart and ticker are public market information. LONG/SHORT labels are simple EMA crossover + RSI examples, not recommendations. This demo does not connect to a wallet, place orders, or execute trades. Market data availability depends on TradingView and Binance network access.</div>
+<div class="foot"><b>Educational only.</b> The chart, ticker and volume-pressure readings are public market information. LONG/SHORT labels are simple EMA crossover + RSI examples, not recommendations. This demo does not connect to a wallet, place orders, or execute trades. Market data availability depends on TradingView and Binance network access.</div>
 </main>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -305,13 +338,51 @@ async function fetchCandles(){
   return rows;
  }
 }
+
+function updatePressure(rows){
+ // Use the latest 20 completed candles. Binance kline field 9 is taker-buy
+ // base volume; total minus taker-buy is an estimate of taker-sell volume.
+ const sample=rows.slice(-20);
+ let buy=0,sell=0,method='Binance taker-buy volume';
+ let trueAggressorData=sample.length>0&&sample.every(r=>r.length>9&&Number.isFinite(Number(r[9])));
+ for(const r of sample){
+  const total=Math.max(0,Number(r[5])||0);
+  if(trueAggressorData){
+   const takerBuy=Math.max(0,Math.min(total,Number(r[9])||0));
+   buy+=takerBuy;sell+=Math.max(0,total-takerBuy);
+  }else{
+   // Coinbase fallback does not expose aggressor-side volume in this feed.
+   // Estimate directional participation from candle body, and label it clearly.
+   const open=Number(r[1]),close=Number(r[4]);
+   const range=Math.max(1e-12,Number(r[2])-Number(r[3]));
+   const bodyShare=Math.min(.9,Math.max(.1,.5+.4*(close-open)/range));
+   buy+=total*bodyShare;sell+=total*(1-bodyShare);
+   method='Estimated candle-direction volume proxy (aggressor data unavailable)';
+  }
+ }
+ const total=buy+sell;
+ if(!total)return;
+ const bp=buy/total*100,sp=100-bp;
+ $('buyBar').style.width=bp.toFixed(1)+'%';
+ $('sellBar').style.width=sp.toFixed(1)+'%';
+ $('buyPct').textContent=bp.toFixed(1)+'%';
+ $('sellPct').textContent=sp.toFixed(1)+'%';
+ $('buyVol').textContent=buy.toFixed(3)+' BTC';
+ $('sellVol').textContent=sell.toFixed(3)+' BTC';
+ const state=$('pressureState');
+ if(bp>=55){state.textContent='BUYERS DOMINANT';state.className='pressure-state buy';}
+ else if(sp>=55){state.textContent='SELLERS DOMINANT';state.className='pressure-state sell';}
+ else{state.textContent='BALANCED';state.className='pressure-state neutral';}
+ $('pressureNote').textContent='Based on the last '+sample.length+' completed candles · '+method+'. Volume pressure is not a prediction or a trade instruction.';
+}
+
 async function loadAnalysis(resetView=false){
  if(loading)return;loading=true;
  try{
   const rows=await fetchCandles();
   const now=Date.now(),closed=rows.filter(x=>Number(x[6])<now);
   const c=closed.map(x=>+x[4]);if(c.length<30)throw Error('Not enough completed candles');
-  updateNativeChart(closed,resetView);updateZones(closed);
+  updateNativeChart(closed,resetView);updateZones(closed);updatePressure(closed);
   const a=ema(c,9),b=ema(c,21),rv=calcRsi(c),i=c.length-1;
   let type='WAIT',reason='No new confirmed EMA crossover. This is an educational chart example.';
   if(a[i-1]<=b[i-1]&&a[i]>b[i]&&rv>=50){type='LONG';reason='Example bullish crossover: EMA 9 moved above EMA 21 and RSI is at least 50.'}
