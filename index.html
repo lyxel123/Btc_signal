@@ -41,11 +41,38 @@
 </main>
 <script>
 const tf='5m';let lastSignalCandle=0,lastSignal='';const $=id=>document.getElementById(id);const money=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const BINANCE='https://api.binance.us/api/v3';
+async function getJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json();}
 function ema(a,p){let k=2/(p+1),v=a[0];return a.map((x,i)=>v=i?x*k+v*(1-k):x)}
 function calcRsi(a,p=14){let g=0,l=0;for(let i=a.length-p;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
 function alertUser(type,reason,time){let feed=$('feed');if(feed.firstElementChild?.textContent.startsWith('Waiting'))feed.innerHTML='';let e=document.createElement('div');e.className='event';e.innerHTML=`<b class="${type.toLowerCase()}">${type}</b> ${reason}<div class="sub">${new Date(time).toLocaleTimeString()}</div>`;feed.prepend(e);if('Notification'in window&&Notification.permission==='granted')new Notification('BTC educational '+type,{body:reason})}
-async function loadTicker(){try{let r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT',{cache:'no-store'});if(!r.ok)throw Error('Ticker unavailable');let t=await r.json();$('price').textContent=money(t.lastPrice);let pct=Number(t.priceChangePercent);$('change').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% in 24h';$('change').style.color=pct>=0?'var(--green)':'var(--red)';$('high').textContent=money(t.highPrice);$('low').textContent=money(t.lowPrice);$('volume').textContent=Number(t.volume).toLocaleString('en-US',{maximumFractionDigits:0});$('dot').classList.add('on');$('connection').textContent='Ticker connected · Binance public API'}catch(e){$('connection').textContent='Ticker connection unavailable · retrying';$('dot').classList.remove('on')}}
-async function loadAnalysis(){try{let r=await fetch(`https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=100`,{cache:'no-store'});if(!r.ok)throw Error('Candles unavailable');let rows=await r.json();let now=Date.now(),closed=rows.filter(x=>x[6]<now);let c=closed.map(x=>+x[4]);if(c.length<30)return;let a=ema(c,9),b=ema(c,21),rv=calcRsi(c),i=c.length-1;let type='WAIT',reason='No new confirmed EMA crossover. This is not a trade signal.';if(a[i-1]<=b[i-1]&&a[i]>b[i]&&rv>=50){type='LONG';reason='Example bullish crossover: EMA 9 moved above EMA 21 and RSI is at least 50.'}else if(a[i-1]>=b[i-1]&&a[i]<b[i]&&rv<=50){type='SHORT';reason='Example bearish crossover: EMA 9 moved below EMA 21 and RSI is at most 50.'}$('ema9').textContent=money(a[i]);$('ema21').textContent=money(b[i]);$('rsi').textContent=rv.toFixed(1);$('entry').textContent=money(c[i]);$('closed').textContent=new Date(rows[closed.length-1][6]).toLocaleTimeString();$('signal').textContent=type+' · '+(type==='WAIT'?'NO NEW CROSSOVER':'EXAMPLE ALERT');$('signal').className=type.toLowerCase();$('reason').textContent=reason;let candle=rows[closed.length-1][0];if(type!=='WAIT'&&candle!==lastSignalCandle&&type!==lastSignal){lastSignalCandle=candle;lastSignal=type;alertUser(type,reason,candle)}}catch(e){$('reason').textContent='Could not retrieve candle data. Check your internet connection or try again.'}}
+async function loadTicker(){
+ try{
+  let t,provider='Binance.US';
+  try{t=await getJson(BINANCE+'/ticker/24hr?symbol=BTCUSDT');}
+  catch(e){
+   provider='Coinbase';
+   const [ticker,stats]=await Promise.all([
+    getJson('https://api.exchange.coinbase.com/products/BTC-USD/ticker'),
+    getJson('https://api.exchange.coinbase.com/products/BTC-USD/stats')
+   ]);
+   const price=Number(ticker.price),open=Number(stats.open);
+   t={lastPrice:price,priceChangePercent:open?((price-open)/open*100):0,highPrice:stats.high,lowPrice:stats.low,volume:stats.volume};
+  }
+  $('price').textContent=money(t.lastPrice);let pct=Number(t.priceChangePercent);$('change').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% in 24h · '+provider;$('change').style.color=pct>=0?'var(--green)':'var(--red)';$('high').textContent=money(t.highPrice);$('low').textContent=money(t.lowPrice);$('volume').textContent=Number(t.volume).toLocaleString('en-US',{maximumFractionDigits:0});$('dot').classList.add('on');$('connection').textContent='Ticker connected · '+provider+' public API';
+ }catch(e){$('connection').textContent='Market data unavailable · retrying';$('dot').classList.remove('on');$('price').textContent='Unavailable';$('change').textContent='Check network/API access';}
+}
+async function loadAnalysis(){
+ try{
+  let rows;
+  try{rows=await getJson(BINANCE+'/klines?symbol=BTCUSDT&interval=5m&limit=100');}
+  catch(e){
+   const raw=await getJson('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300');
+   rows=raw.map(x=>[x[0]*1000,x[3],x[2],x[1],x[4],x[5],x[0]*1000+299999]).sort((a,b)=>a[0]-b[0]);
+  }
+  let now=Date.now(),closed=rows.filter(x=>Number(x[6])<now);let c=closed.map(x=>+x[4]);if(c.length<30)throw Error('Not enough completed candles');let a=ema(c,9),b=ema(c,21),rv=calcRsi(c),i=c.length-1;let type='WAIT',reason='No new confirmed EMA crossover. This is not a trade signal.';if(a[i-1]<=b[i-1]&&a[i]>b[i]&&rv>=50){type='LONG';reason='Example bullish crossover: EMA 9 moved above EMA 21 and RSI is at least 50.'}else if(a[i-1]>=b[i-1]&&a[i]<b[i]&&rv<=50){type='SHORT';reason='Example bearish crossover: EMA 9 moved below EMA 21 and RSI is at most 50.'}$('ema9').textContent=money(a[i]);$('ema21').textContent=money(b[i]);$('rsi').textContent=rv.toFixed(1);$('entry').textContent=money(c[i]);$('closed').textContent=new Date(rows[closed.length-1][6]).toLocaleTimeString();$('signal').textContent=type+' · '+(type==='WAIT'?'NO NEW CROSSOVER':'EXAMPLE ALERT');$('signal').className=type.toLowerCase();$('reason').textContent=reason;let candle=rows[closed.length-1][0];if(type!=='WAIT'&&candle!==lastSignalCandle&&type!==lastSignal){lastSignalCandle=candle;lastSignal=type;alertUser(type,reason,candle)}
+ }catch(e){$('reason').textContent='Could not retrieve candle data from Binance.US or Coinbase. Check your internet connection.'}
+}
 $('notify').onclick=async()=>{if(!('Notification'in window)){alert('Browser notifications are not supported in this browser.');return}let p=await Notification.requestPermission();$('notify').textContent=p==='granted'?'Alerts enabled':'Alerts blocked'};
 loadTicker();loadAnalysis();setInterval(loadTicker,15000);setInterval(loadAnalysis,30000);
 </script>
