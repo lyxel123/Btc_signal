@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--bg:#080d15;--panel:#111a27;--line:#223044;--text:#e9f0fa;--muted:#91a2b8;--green:#28d6a0;--red:#ff657d;--blue:#78aaff;--amber:#f0bd61}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:#0b121d}.brand{font-weight:850;letter-spacing:.08em;display:flex;align-items:center;gap:10px}.brand span{color:var(--blue)}
 .logo-mark{width:34px;height:34px;border:1px solid #405779;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#1a2a40,#0c1420);color:#dceaff;font-weight:950;font-size:13px;letter-spacing:-.08em;box-shadow:inset 0 0 14px #78aaff22}
-.brand-copy{display:flex;flex-direction:column;line-height:1.15}.brand-copy small{font-size:9px;color:var(--muted);letter-spacing:.2em;margin-top:4px}.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.on{background:var(--green)}main{max-width:1400px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:13px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.card{padding:13px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:22px;font-weight:750;margin-top:5px}.sub{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:13px}.panel{padding:13px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.head h2{font-size:14px;margin:0}button{border:1px solid #2b3d55;background:#182436;color:var(--text);border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}button.active{border-color:var(--blue);background:#203858}.chartwrap{height:490px;overflow:hidden;border-radius:8px;background:#0b121d}.chartwrap iframe{width:100%;height:100%;border:0}.metric{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.metric span{color:var(--muted)}.signal{padding:13px;background:#0c1420;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}.signal strong{font-size:17px}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--amber)}.feed{max-height:190px;overflow:auto}.event{font-size:12px;padding:9px 0;border-bottom:1px solid var(--line)}.note{font-size:11px;color:var(--muted);margin-top:12px}
+.brand-copy{display:flex;flex-direction:column;line-height:1.15}.brand-copy small{font-size:9px;color:var(--muted);letter-spacing:.2em;margin-top:4px}.status{font-size:12px;color:var(--muted)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:7px}.dot.on{background:var(--green)}main{max-width:1400px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:13px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px}.card{padding:13px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:22px;font-weight:750;margin-top:5px}.sub{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,.8fr);gap:13px}.panel{padding:13px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.head h2{font-size:14px;margin:0}button{border:1px solid #2b3d55;background:#182436;color:var(--text);border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}button.active{border-color:var(--blue);background:#203858}.chartwrap{height:490px;overflow:hidden;border-radius:8px;background:#0b121d;position:relative}.chartwrap #priceChart{width:100%;height:100%}.chartwrap #zoneOverlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}.metric{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.metric span{color:var(--muted)}.signal{padding:13px;background:#0c1420;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}.signal strong{font-size:17px}.long{color:var(--green)}.short{color:var(--red)}.wait{color:var(--amber)}.feed{max-height:190px;overflow:auto}.event{font-size:12px;padding:9px 0;border-bottom:1px solid var(--line)}.note{font-size:11px;color:var(--muted);margin-top:12px}
 .zones-panel{margin-top:13px;padding:13px;background:#0c1420;border:1px solid var(--line);border-radius:10px}
 .zone-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .zone-column{border:1px solid var(--line);border-radius:9px;padding:11px;min-width:0}
@@ -35,9 +35,9 @@
 </section>
 <section class="layout">
 <div class="panel">
-<div class="head"><h2>Live BTC candlestick chart · TradingView · 5m</h2><span class="sub">FIXED · 5 MIN</span></div>
-<div class="chartwrap"><iframe id="tv" title="TradingView BTC USDT chart" src="https://www.tradingview.com/widgetembed/?symbol=BINANCE%3ABTCUSDT&interval=5&theme=dark&style=1&locale=en&toolbar_bg=%230b121d&hide_top_toolbar=false&hide_legend=false&save_image=false&studies=MASimple%40tv-basicstudies%3BRSI%40tv-basicstudies&allow_symbol_change=true" allowtransparency="true" scrolling="no"></iframe></div>
-<div class="note">Chart is embedded from TradingView. Chart is locked to the 5-minute interval.</div>
+<div class="head"><h2>Live BTC/USDT candlestick chart · 5m</h2><span class="sub">FIXED · 5 MIN</span></div>
+<div class="chartwrap" id="chartWrap"><div id="priceChart" aria-label="Interactive BTC USDT candlestick chart"></div><canvas id="zoneOverlay" aria-hidden="true"></canvas></div>
+<div class="note">Live BTC/USDT candles with supply and demand zones drawn directly over the price chart. 5-minute interval.</div>
 <div class="zones-panel">
  <div class="head">
   <h2>Automatic Supply &amp; Demand Zones</h2>
@@ -70,6 +70,7 @@
 </section>
 <div class="foot"><b>Educational only.</b> The chart and ticker are public market information. LONG/SHORT labels are simple EMA crossover + RSI examples, not recommendations. This demo does not connect to a wallet, place orders, or execute trades. Market data availability depends on TradingView and Binance network access.</div>
 </main>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 const tf='5m';let lastSignalCandle=0,lastSignal='';const $=id=>document.getElementById(id);const money=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const BINANCE='https://api.binance.us/api/v3';
@@ -92,6 +93,78 @@ async function loadTicker(){
   }
   $('price').textContent=money(t.lastPrice);let pct=Number(t.priceChangePercent);$('change').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% in 24h · '+provider;$('change').style.color=pct>=0?'var(--green)':'var(--red)';$('high').textContent=money(t.highPrice);$('low').textContent=money(t.lowPrice);$('volume').textContent=Number(t.volume).toLocaleString('en-US',{maximumFractionDigits:0});$('dot').classList.add('on');$('connection').textContent='Ticker connected · '+provider+' public API';
  }catch(e){$('connection').textContent='Market data unavailable · retrying';$('dot').classList.remove('on');$('price').textContent='Unavailable';$('change').textContent='Check network/API access';}
+}
+
+
+// Native chart: zones are rendered as translucent rectangles over the candles.
+let lxChart=null,candleSeries=null,volumeSeries=null,activeZones={supply:[],demand:[]};
+function initLxChart(){
+ if(!window.LightweightCharts||lxChart)return;
+ const host=$('priceChart');
+ lxChart=LightweightCharts.createChart(host,{
+  width:host.clientWidth,height:host.clientHeight,
+  layout:{background:{type:'solid',color:'#0b121d'},textColor:'#aab8ca'},
+  grid:{vertLines:{color:'#1b2939'},horzLines:{color:'#1b2939'}},
+  rightPriceScale:{borderColor:'#34445a'},
+  timeScale:{borderColor:'#34445a',timeVisible:true,secondsVisible:false},
+  crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+  handleScroll:true,handleScale:true
+ });
+ candleSeries=lxChart.addCandlestickSeries({
+  upColor:'#28d6a0',downColor:'#ff657d',borderUpColor:'#28d6a0',
+  borderDownColor:'#ff657d',wickUpColor:'#28d6a0',wickDownColor:'#ff657d'
+ });
+ volumeSeries=lxChart.addHistogramSeries({
+  priceFormat:{type:'volume'},priceScaleId:'',color:'#476b76',
+  scaleMargins:{top:.82,bottom:0}
+ });
+ const overlay=$('zoneOverlay');
+ const redraw=()=>drawZoneOverlay();
+ lxChart.timeScale().subscribeVisibleTimeRangeChange(redraw);
+ lxChart.timeScale().subscribeVisibleLogicalRangeChange(redraw);
+ const ro=new ResizeObserver(entries=>{
+  const box=entries[0].contentRect;
+  lxChart.applyOptions({width:Math.floor(box.width),height:Math.floor(box.height)});
+  drawZoneOverlay();
+ });
+ ro.observe(host);
+ drawZoneOverlay();
+}
+function drawZoneOverlay(){
+ const canvas=$('zoneOverlay'),wrap=$('chartWrap');
+ if(!canvas||!wrap)return;
+ const rect=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+ canvas.style.width=rect.width+'px';canvas.style.height=rect.height+'px';
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+ if(!lxChart||!candleSeries)return;
+ const right=rect.width;
+ const paint=(zones,fill,stroke)=>{
+  zones.forEach(z=>{
+   const y1=candleSeries.priceToCoordinate(z.high),y2=candleSeries.priceToCoordinate(z.low);
+   if(y1===null||y2===null||!Number.isFinite(y1)||!Number.isFinite(y2))return;
+   const x0=lxChart.timeScale().timeToCoordinate(Math.floor(z.time/1000));
+   const left=Math.max(0,Math.min(x0===null?right-130:x0,right-35));
+   const top=Math.min(y1,y2),height=Math.max(3,Math.abs(y2-y1));
+   if(top>rect.height||top+height<0)return;
+   ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=1;
+   ctx.fillRect(left,top,Math.max(0,right-left),height);
+   ctx.strokeRect(left+.5,top+.5,Math.max(0,right-left)-1,Math.max(1,height-1));
+   ctx.font='11px system-ui';ctx.fillStyle=stroke;
+   ctx.fillText(z.type==='SUPPLY'?'SUPPLY':'DEMAND',left+7,Math.max(12,top+13));
+  });
+ };
+ paint(activeZones.supply,'rgba(255,101,125,.16)','rgba(255,101,125,.92)');
+ paint(activeZones.demand,'rgba(40,214,160,.16)','rgba(40,214,160,.92)');
+}
+function updateNativeChart(rows){
+ initLxChart();
+ if(!lxChart||!candleSeries)return;
+ const bars=rows.map(x=>({time:Math.floor(Number(x[0])/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4]}));
+ candleSeries.setData(bars);
+ volumeSeries.setData(rows.map(x=>({time:Math.floor(Number(x[0])/1000),value:+x[5],color:+x[4]>=+x[1]?'rgba(40,214,160,.45)':'rgba(255,101,125,.45)'})));
+ lxChart.timeScale().fitContent();
+ drawZoneOverlay();
 }
 
 let seenZoneKeys=new Set();
@@ -154,10 +227,10 @@ function renderZoneList(target,zones,type){
  });
 }
 function updateZones(rows){
- const zones=buildZones(rows);
+ const zones=buildZones(rows);activeZones={supply:zones.supply.map(z=>({...z,type:'SUPPLY'})),demand:zones.demand.map(z=>({...z,type:'DEMAND'}))};
  renderZoneList('supplyZones',zones.supply,'SUPPLY');
  renderZoneList('demandZones',zones.demand,'DEMAND');
- $('zoneUpdated').textContent='Updated '+new Date().toLocaleTimeString();
+ $('zoneUpdated').textContent='Updated '+new Date().toLocaleTimeString();drawZoneOverlay();
  const all=[...zones.supply.map(z=>({...z,type:'SUPPLY'})),...zones.demand.map(z=>({...z,type:'DEMAND'}))];
  const currentKeys=new Set(all.map(z=>z.type+'-'+z.time+'-'+z.low.toFixed(2)));
  for(const z of all){
@@ -187,7 +260,7 @@ async function loadAnalysis(){
    const raw=await getJson('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300');
    rows=raw.map(x=>[x[0]*1000,x[3],x[2],x[1],x[4],x[5],x[0]*1000+299999]).sort((a,b)=>a[0]-b[0]);
   }
-  let now=Date.now(),closed=rows.filter(x=>Number(x[6])<now);let c=closed.map(x=>+x[4]);if(c.length<30)throw Error('Not enough completed candles');updateZones(closed);let a=ema(c,9),b=ema(c,21),rv=calcRsi(c),i=c.length-1;let type='WAIT',reason='No new confirmed EMA crossover. This is not a trade signal.';if(a[i-1]<=b[i-1]&&a[i]>b[i]&&rv>=50){type='LONG';reason='Example bullish crossover: EMA 9 moved above EMA 21 and RSI is at least 50.'}else if(a[i-1]>=b[i-1]&&a[i]<b[i]&&rv<=50){type='SHORT';reason='Example bearish crossover: EMA 9 moved below EMA 21 and RSI is at most 50.'}$('ema9').textContent=money(a[i]);$('ema21').textContent=money(b[i]);$('rsi').textContent=rv.toFixed(1);$('entry').textContent=money(c[i]);$('closed').textContent=new Date(rows[closed.length-1][6]).toLocaleTimeString();$('signal').textContent=type+' · '+(type==='WAIT'?'NO NEW CROSSOVER':'EXAMPLE ALERT');$('signal').className=type==='LONG'?'long':type==='SHORT'?'short':'wait';$('reason').textContent=reason;let candle=rows[closed.length-1][0];if(type!=='WAIT'&&candle!==lastSignalCandle&&type!==lastSignal){lastSignalCandle=candle;lastSignal=type;alertUser(type,reason,candle)}
+  let now=Date.now(),closed=rows.filter(x=>Number(x[6])<now);let c=closed.map(x=>+x[4]);if(c.length<30)throw Error('Not enough completed candles');updateNativeChart(closed);updateZones(closed);let a=ema(c,9),b=ema(c,21),rv=calcRsi(c),i=c.length-1;let type='WAIT',reason='No new confirmed EMA crossover. This is not a trade signal.';if(a[i-1]<=b[i-1]&&a[i]>b[i]&&rv>=50){type='LONG';reason='Example bullish crossover: EMA 9 moved above EMA 21 and RSI is at least 50.'}else if(a[i-1]>=b[i-1]&&a[i]<b[i]&&rv<=50){type='SHORT';reason='Example bearish crossover: EMA 9 moved below EMA 21 and RSI is at most 50.'}$('ema9').textContent=money(a[i]);$('ema21').textContent=money(b[i]);$('rsi').textContent=rv.toFixed(1);$('entry').textContent=money(c[i]);$('closed').textContent=new Date(rows[closed.length-1][6]).toLocaleTimeString();$('signal').textContent=type+' · '+(type==='WAIT'?'NO NEW CROSSOVER':'EXAMPLE ALERT');$('signal').className=type==='LONG'?'long':type==='SHORT'?'short':'wait';$('reason').textContent=reason;let candle=rows[closed.length-1][0];if(type!=='WAIT'&&candle!==lastSignalCandle&&type!==lastSignal){lastSignalCandle=candle;lastSignal=type;alertUser(type,reason,candle)}
  }catch(e){$('reason').textContent='Could not retrieve candle data from Binance.US or Coinbase. Check your internet connection.'}
 }
 $('notify').onclick=async()=>{if(!('Notification'in window)){alert('Browser notifications are not supported in this browser.');return}let p=await Notification.requestPermission();$('notify').textContent=p==='granted'?'Alerts enabled':'Alerts blocked'};
